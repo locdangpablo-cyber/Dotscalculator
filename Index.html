@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOTS Powerlifting Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .gender-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #111;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+      border: 1px solid #222;
+    }
+
+    .gender-btn {
+      padding: 8px;
+      border: none;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      background: transparent;
+      color: #555;
+      transition: all 0.2s;
+    }
+
+    .gender-btn.active {
+      background: #e8ff47;
+      color: #0f0f0f;
+    }
+
+    .input-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-wrap label {
+      display: block;
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: #e8e8e8;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: #e8ff47;
+    }
+
+    .input-wrap input::placeholder { color: #333; }
+
+    .score-box {
+      background: #111;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .score-value {
+      font-size: 52px;
+      font-weight: 700;
+      color: #e8ff47;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .score-rank {
+      font-size: 14px;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #444;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ccc;
+    }
+
+    .rank-table {
+      border: 1px solid #222;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid #1e1e1e;
+      transition: background 0.15s;
+    }
+
+    .rank-row:last-child { border-bottom: none; }
+
+    .rank-row.active {
+      background: #1c2000;
+    }
+
+    .rank-name {
+      font-size: 13px;
+      color: #888;
+    }
+
+    .rank-row.active .rank-name {
+      color: #e8ff47;
+      font-weight: 500;
+    }
+
+    .rank-range {
+      font-size: 12px;
+      color: #333;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-row.active .rank-range {
+      color: #6a7a00;
+    }
+
+    .dot-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e8ff47;
+      margin-right: 8px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>DOTS Calculator</h1>
+      <p>Powerlifting — So sánh sức mạnh qua các hạng cân</p>
+    </div>
+
+    <div class="gender-toggle">
+      <button class="gender-btn active" id="btn-male" onclick="setGender('male')">Nam</button>
+      <button class="gender-btn" id="btn-female" onclick="setGender('female')">Nữ</button>
+    </div>
+
+    <div class="input-group">
+      <div class="input-wrap">
+        <label>Cân nặng (kg)</label>
+        <input type="number" id="bw" min="40" max="250" step="0.1" placeholder="80" oninput="calc()" />
+      </div>
+      <div class="input-wrap">
+        <label>Tổng mức kg</label>
+        <input type="number" id="total" min="0" max="2000" step="0.5" placeholder="500" oninput="calc()" />
+      </div>
+    </div>
+
+    <div class="score-box">
+      <div class="score-label">DOTS Score</div>
+      <div class="score-value" id="score-display">—</div>
+      <div class="score-rank" id="rank-display">Nhập số liệu để tính điểm</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Hệ số</div>
+        <div class="stat-value" id="coeff-display">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tổng (kg)</div>
+        <div class="stat-value" id="total-display">—</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Cân nặng</div>
+        <div class="stat-value" id="bw-display">—</div>
+      </div>
+    </div>
+
+    <div class="rank-table" id="rank-table"></div>
+  </div>
+
+  <script>
+    const ranks = [
+      { label: 'Mới bắt đầu',        min: 0,   max: 200  },
+      { label: 'Trung bình',          min: 200, max: 300  },
+      { label: 'Khá',                 min: 300, max: 380  },
+      { label: 'Thi đấu địa phương',  min: 380, max: 450  },
+      { label: 'Thi đấu quốc gia',    min: 450, max: 500  },
+      { label: 'Elite',               min: 500, max: Infinity },
+    ];
+
+    const coeffs = {
+      male:   { a: -0.0000010930, b: 0.0007391293, c: -0.1918759221, d: 24.0900756,  e: -307.75076 },
+      female: { a: -0.0000010706, b: 0.0005158568, c: -0.1126655495, d: 13.6175032,  e: -57.96288  },
+    };
+
+    let gender = 'male';
+
+    function setGender(g) {
+      gender = g;
+      document.getElementById('btn-male').classList.toggle('active', g === 'male');
+      document.getElementById('btn-female').classList.toggle('active', g === 'female');
+      calc();
+    }
+
+    function dotsCoeff(bw, g) {
+      const c = coeffs[g];
+      const denom = c.a * Math.pow(bw, 4) + c.b * Math.pow(bw, 3) + c.c * Math.pow(bw, 2) + c.d * bw + c.e;
+      return 500 / denom;
+    }
+
+    function buildTable(score) {
+      const table = document.getElementById('rank-table');
+      table.innerHTML = ranks.map(r => {
+        const active = score >= r.min && score < r.max;
+        const rangeStr = r.max === Infinity ? r.min + '+' : r.min + ' – ' + r.max;
+        return `<div class="rank-row${active ? ' active' : ''}">
+          <span class="rank-name">${active ? '<span class="dot-indicator"></span>' : ''}${r.label}</span>
+          <span class="rank-range">${rangeStr}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function calc() {
+      const bw    = parseFloat(document.getElementById('bw').value);
+      const total = parseFloat(document.getElementById('total').value);
+
+      if (!bw || !total || bw <= 0 || total <= 0) {
+        document.getElementById('score-display').textContent = '—';
+        document.getElementById('rank-display').textContent  = 'Nhập số liệu để tính điểm';
+        document.getElementById('coeff-display').textContent = '—';
+        document.getElementById('total-display').textContent = '—';
+        document.getElementById('bw-display').textContent    = '—';
+        buildTable(-1);
+        return;
+      }
+
+      const coeff = dotsCoeff(bw, gender);
+      const score = coeff * total;
+
+      document.getElementById('score-display').textContent = score.toFixed(2);
+      document.getElementById('coeff-display').textContent = coeff.toFixed(4);
+      document.getElementById('total-display').textContent = total.toFixed(1) + ' kg';
+      document.getElementById('bw-display').textContent    = bw.toFixed(1) + ' kg';
+
+      const rank = ranks.find(r => score >= r.min && score < r.max);
+      document.getElementById('rank-display').textContent  = rank ? rank.label : '—';
+
+      buildTable(score);
+    }
+
+    buildTable(-1);
+  </script>
+</body>
+</html>
